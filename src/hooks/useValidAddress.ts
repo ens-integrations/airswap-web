@@ -6,6 +6,7 @@ import { useWeb3React } from "@web3-react/core";
 import { isAddress } from "ethers/lib/utils";
 
 import { useAppSelector } from "../app/hooks";
+import { resolveEnsName } from "../helpers/ens";
 
 const useValidAddress = (address: string): boolean => {
   const { provider: library } = useWeb3React<Web3Provider>();
@@ -14,7 +15,7 @@ const useValidAddress = (address: string): boolean => {
   const [isValidAddress, setIsValidAddress] = useState(false);
 
   const resolveEnsAddress = async (library: Web3Provider, address: string) => {
-    const value = await library.resolveName(address);
+    const value = await resolveEnsName(library, address);
 
     return setIsValidAddress(!!value);
   };
