@@ -14,10 +14,10 @@ const abi = new Interface([
   "error ResolverNotFound(bytes name)",
 ]);
 
-const getLibrary = (respond: (to: string) => string) =>
+const getLibrary = (respond: (to: string) => string, chainId = "0x1") =>
   new Web3Provider({
     request: async ({ method, params }) => {
-      if (method === "eth_chainId") return "0x1";
+      if (method === "eth_chainId") return chainId;
       if (method === "eth_call") return respond(params?.[0].to.toLowerCase());
       throw new Error(`unexpected method ${method}`);
     },
@@ -62,5 +62,14 @@ describe("ens", () => {
 
     expect(await resolveEnsName(library, "airswap.eth")).toBeNull();
     expect(await lookupEnsAddress(library, account)).toBeNull();
+  });
+
+  it("should not query networks without ENS", async () => {
+    const respond = jest.fn();
+    const library = getLibrary(respond, "0x38");
+
+    expect(await resolveEnsName(library, "airswap.eth")).toBeNull();
+    expect(await lookupEnsAddress(library, account)).toBeNull();
+    expect(respond).not.toHaveBeenCalled();
   });
 });

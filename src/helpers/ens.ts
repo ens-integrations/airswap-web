@@ -1,3 +1,4 @@
+import { ChainIds } from "@airswap/utils";
 import { Web3Provider } from "@ethersproject/providers";
 
 import { BrowserProvider, Eip1193Provider, isError } from "ethers-v6";
@@ -10,6 +11,13 @@ const callEns = async (
   call: (provider: BrowserProvider) => Promise<string | null>
 ): Promise<string | null> => {
   const { chainId } = await library.getNetwork();
+
+  // ENS only exists on Ethereum, but ethers v6 also queries the ENS registry
+  // address on chains like BSC and Base, where it holds an unrelated contract
+  if (chainId !== ChainIds.MAINNET && chainId !== ChainIds.SEPOLIA) {
+    return null;
+  }
+
   const provider = new BrowserProvider(
     library.provider as Eip1193Provider,
     chainId,
