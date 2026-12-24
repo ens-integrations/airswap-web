@@ -28,6 +28,7 @@ import { SubmittedSetRuleTransaction } from "../../entities/SubmittedTransaction
 import { AppErrorType, isAppError } from "../../errors/appError";
 import transformUnknownErrorToAppError from "../../errors/transformUnknownErrorToAppError";
 import { createOrderERC20Signature } from "../../helpers/createSwapSignature";
+import { resolveEnsName } from "../../helpers/ens";
 import { getSwapErc20Address } from "../../helpers/swapErc20";
 import {
   TransactionStatusType,
@@ -41,7 +42,7 @@ import { setError, setStatus, setOtcOrder } from "./makeOrderSlice";
 const getJustifiedAddress = async (library: Web3Provider, address: string) => {
   return ethers.utils.isAddress(address)
     ? address
-    : await library.resolveName(address);
+    : await resolveEnsName(library, address);
 };
 
 type CreateFullOrderParams = {

@@ -7,6 +7,7 @@ import { useWeb3React } from "@web3-react/core";
 import truncateEthAddress from "truncate-eth-address";
 
 import { useAppSelector } from "../app/hooks";
+import { lookupEnsAddress } from "../helpers/ens";
 
 // This is an in-memory cache that will be lost when we refresh the page, as
 // ENS records may change, but we probably only need to check once between
@@ -35,8 +36,7 @@ const useAddressOrEnsName = (address: string | null, truncate = true) => {
       setResult(cached || fallback);
     } else {
       if (library.network?.chainId === ChainIds.MAINNET) {
-        library
-          .lookupAddress(address)
+        lookupEnsAddress(library, address)
           .then((name) => {
             ensCachedResponses[chainId] = {
               ...ensCachedResponses[chainId],
